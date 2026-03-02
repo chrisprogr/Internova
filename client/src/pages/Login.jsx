@@ -47,7 +47,8 @@ function Login() {
       await login(form.email, form.password);
     } catch (err) {
       setError(
-        err.response?.data?.error ||
+        err.friendlyMessage ||
+          err.response?.data?.error ||
           err.response?.data?.errors?.[0]?.msg ||
           'Login failed. Please try again.'
       );

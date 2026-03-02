@@ -103,7 +103,8 @@ function Register() {
       await register(submitData);
     } catch (err) {
       setError(
-        err.response?.data?.error ||
+        err.friendlyMessage ||
+          err.response?.data?.error ||
           err.response?.data?.errors?.[0]?.msg ||
           'Registration failed. Please try again.'
       );

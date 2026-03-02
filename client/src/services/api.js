@@ -8,6 +8,7 @@ const baseURL = import.meta.env.VITE_API_URL
 
 const api = axios.create({
   baseURL,
+  timeout: 60000, // 60s timeout (Render free-tier cold start can take 30-50s)
   headers: {
     'Content-Type': 'application/json',
   },
@@ -29,11 +30,22 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Provide clearer error messages for network failures
+    if (!error.response) {
+      if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+        error.friendlyMessage =
+          'Server is waking up (free tier). Please wait a moment and try again.';
+      } else {
+        error.friendlyMessage =
+          'Unable to reach the server. Please check your internet connection.';
+      }
+    }
+
     if (error.response?.status === 401) {
-      localStorage.removeItem('internova_token');
-      localStorage.removeItem('internova_user');
-      // Only redirect if not already on login page
-      if (window.location.pathname !== '/login') {
+      const authPages = ['/login', '/register'];
+      if (!authPages.includes(window.location.pathname)) {
+        localStorage.removeItem('internova_token');
+        localStorage.removeItem('internova_user');
         window.location.href = '/login';
       }
     }
