@@ -1,7 +1,7 @@
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useState } from 'react';
-import logo from '../assets/internova_logo-removebg-preview.png';
+import logo from '../assets/internova_logo.jpg';
 import '../styles/layout.css';
 
 function Navbar() {
